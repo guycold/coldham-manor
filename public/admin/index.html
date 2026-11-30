@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin · Coldham Manor BnB</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="/admin/admin.js" defer></script>
+</head>
+<body class="admin">
+  <header class="topbar">
+    <div class="wrap topbar__row">
+      <a class="logo" href="/">Coldham Manor<span>BnB</span> <small class="admin__badge">Admin</small></a>
+      <div class="topbar__right admin__actions" id="admin-actions" hidden>
+        <a class="btn btn--ghost btn--tiny" href="/" target="_blank" rel="noopener">View site ↗</a>
+        <button class="btn btn--ghost btn--tiny" id="logout" type="button">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap admin__main">
+    <section id="login" class="card admin__login" hidden>
+      <h1>Hosts only 🔑</h1>
+      <p class="muted">Enter the admin password to edit the calendar, reviews and house info.</p>
+      <form id="login-form" class="unlock">
+        <input type="password" id="password" autocomplete="current-password" placeholder="Admin password" required aria-label="Admin password">
+        <button class="btn btn--primary" type="submit">Log in</button>
+      </form>
+      <p class="formmsg" id="login-msg" role="status"></p>
+    </section>
+
+    <section id="editor" hidden>
+      <nav class="admin__tabs" id="tabs" aria-label="Admin sections"></nav>
+      <div id="panel"></div>
+    </section>
+  </main>
+
+  <div class="savebar" id="savebar" hidden>
+    <div class="wrap savebar__row">
+      <span id="save-status" role="status">Unsaved changes</span>
+      <button class="btn btn--primary" id="save" type="button">Save changes</button>
+    </div>
+  </div>
+</body>
+</html>

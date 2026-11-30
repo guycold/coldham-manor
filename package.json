@@ -1,0 +1,14 @@
+{
+  "name": "coldham-manor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The Coldham Manor BnB: a Booking-style welcome guide for our guest room in Headington, Oxford.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
