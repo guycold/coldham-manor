@@ -21,7 +21,7 @@ export const SEED = {
       priceWas: '£450',
       priceNow: '£0',
       priceUnit: 'per night',
-      priceNote: 'Bring wine 🍷',
+      priceNote: '',
       perks: [
         'Free cancellation',
         'No prepayment needed',

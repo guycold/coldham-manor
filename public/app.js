@@ -228,7 +228,7 @@ function priceBlock() {
     h('s', { class: 'price__was' }, l.priceWas),
     h('span', { class: 'price__now' }, l.priceNow),
     h('small', { class: 'muted' }, l.priceUnit),
-    h('span', { class: 'price__note' }, l.priceNote),
+    l.priceNote ? h('span', { class: 'price__note' }, l.priceNote) : null,
   );
 }
 
