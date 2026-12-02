@@ -24,6 +24,7 @@ export const SEED = {
       priceNote: 'Bring wine 🍷',
       perks: [
         'Free cancellation',
+        'No prepayment needed',
       ],
       highlights: [
         { icon: '📶', text: 'Good Wi-Fi' },
