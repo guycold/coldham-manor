@@ -239,8 +239,24 @@ p { margin: 0.25rem 0 0.75rem; }
 }
 @media (max-width: 640px) {
   .topbar__link, .topbar__pill { display: none; }
-  .searchbar { grid-template-columns: 1fr; }
-  .searchbar__btn { padding: 12px; }
+  /* Phone: compact header. The sticky tabs below do the navigating. */
+  .topbar { padding-bottom: 30px; }
+  .topbar__row { min-height: 56px; }
+  .logo { font-size: 22px; }
+  .topnav { display: none; }
+  .searchbar { grid-template-columns: 1fr auto; }
+  .searchbar__field { padding: 10px 12px; }
+  .searchbar__field:nth-child(1), .searchbar__field:nth-child(3) { display: none; }
+  .searchbar__btn { padding: 0 16px; font-size: 16px; }
+  .crumbs { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 12px 0 4px; }
+  .tabs { margin-left: -16px; margin-right: -16px; padding: 0 8px; }
+  .tabs a { padding: 12px 10px; }
+  .section { padding: 20px 0; }
+  .section__title { font-size: 21px; }
+  .cal { padding: 12px; }
+  .cal__nav { flex-wrap: wrap; }
+  .legend { order: 3; flex-basis: 100%; gap: 12px; }
+  .cal__months > :nth-child(2) { display: none; }
   .gallery { grid-template-columns: 1fr 1fr; grid-template-rows: 200px 110px 110px; }
   .gallery__item--0 { grid-column: span 2; grid-row: auto; }
   .gallery__item--1 { grid-column: auto; }
@@ -251,4 +267,14 @@ p { margin: 0.25rem 0 0.75rem; }
   .titlebar { flex-direction: column; }
   .titlebar__title { font-size: 22px; }
   .features { grid-template-columns: 1fr; }
+}
+
+/* Touch screens: no "stuck" hover highlight after tapping */
+@media (hover: none) {
+  .topnav__item:hover { background: transparent; }
+  .topnav__item--active:hover { background: rgba(255, 255, 255, 0.1); }
+  .tabs a:hover { color: var(--text); border-bottom-color: transparent; }
+  .gallery__item:hover img { transform: none; }
+  .day--free:hover { outline: none; }
+  .scorecard:hover { box-shadow: none; }
 }
