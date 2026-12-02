@@ -16,5 +16,12 @@
       "id": "f6b50319fa6943729813b9fa87bb7bfd"
     }
   ],
+  // Keep the old workers.dev address working too, in case it was already shared.
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "coldhammanor.co.uk", "custom_domain": true },
+    { "pattern": "www.coldhammanor.co.uk", "custom_domain": true }
+  ],
   "observability": { "enabled": true }
 }
