@@ -11,7 +11,8 @@ A Booking-style welcome guide for our guest room in Headington, Oxford. It's a p
 | What | Where it lives | In this public repo? |
 |---|---|---|
 | Code, layout, public text (area, Shark, guide, reviews) | Repo (`src/seed.js`) until first save, then KV | Yes (nothing sensitive) |
-| Full address, Wi-Fi name and password, UK phone numbers | KV only, entered in `/admin` → 🔒 Guest details | **Never** |
+| Full address, Wi-Fi name and password, UK phone numbers, extra details (door code…) | KV only, entered in `/admin` → 🔒 Guest details | **Never** |
+| Uploaded photos | KV (public, like the rest of the listing) | No |
 | `GUEST_CODE`, `ADMIN_PASSWORD`, `SESSION_SECRET` | Cloudflare Worker secrets | **Never** |
 | Local test values | `.dev.vars` | **Never** (git-ignored) |
 
@@ -24,7 +25,7 @@ A Booking-style welcome guide for our guest room in Headington, Oxford. It's a p
 ## Project layout
 
 ```
-src/worker.js        API: /api/content, guest code, admin login + save
+src/worker.js        API: /api/content, guest code, admin login + save, photo upload
 src/seed.js          Starting content (public, so placeholders only for private bits)
 public/              Static site served by Workers Static Assets
   index.html app.js styles.css
@@ -93,7 +94,8 @@ Local KV is a simulation stored in `.wrangler/`, so you can play freely.
 ### Day-to-day
 
 - **Change the guest code** (for example after a visit): `npx wrangler secret put GUEST_CODE`
-- **Add photos:** drop the JPGs into `public/img/` and run `npm run deploy`. Then add them in `/admin` → Listing & room → Photos (e.g. `/img/garden.jpg`). Strip GPS and location data from phone photos first.
+- **Add photos:** `/admin` → 🏠 Listing & room → Photos → **📷 Upload photos**, add a description, then **Save changes**. Photos are shrunk to 1600px in your browser, and the GPS/location data phones add is removed before upload. The first 4 show on the page; the rest appear under "Show all photos". Removing a photo and saving deletes it from storage too.
+- **Door code, spare key, bin day…:** `/admin` → 🔒 Guest details → Extra details. Only people with the guest code can see these.
 - **Code or style changes:** edit, then `npm run deploy`.
 
 ## 4. GitHub

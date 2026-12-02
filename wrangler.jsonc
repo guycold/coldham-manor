@@ -13,7 +13,7 @@
       "binding": "KV",
       // Replace with the id printed by: npx wrangler kv namespace create KV
       // (Not a secret; it's safe to commit.)
-      "id": "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+      "id": "f6b50319fa6943729813b9fa87bb7bfd"
     }
   ],
   "observability": { "enabled": true }

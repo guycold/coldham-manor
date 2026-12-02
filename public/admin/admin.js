@@ -91,7 +91,15 @@ const TABS = [
             type: 'object',
             fields: [{ key: 'title', label: 'Title' }, { key: 'text', label: 'Text', type: 'textarea' }, { key: 'linkText', label: 'Link text' }, { key: 'url', label: 'Link', type: 'url' }],
           },
-          { key: 'photos', label: 'Photos (put image files in public/img/ and redeploy)', type: 'list', summary: 'src', fields: [{ key: 'src', label: 'Path, e.g. /img/room-1.jpg' }, { key: 'alt', label: 'Description' }] },
+          {
+            key: 'photos',
+            label: 'Photos (the first 4 show on the page, the rest under "Show all photos"; drag order with ↑ ↓)',
+            type: 'list',
+            summary: 'alt',
+            thumb: 'src',
+            upload: true,
+            fields: [{ key: 'alt', label: 'Description, e.g. The garden in spring' }, { key: 'src', label: 'Image address (filled in for you)' }],
+          },
         ],
       },
       {
@@ -181,6 +189,13 @@ const TABS = [
       { key: 'wifiNetwork', label: 'Wi-Fi network' },
       { key: 'wifiPassword', label: 'Wi-Fi password' },
       { key: 'phones', label: 'UK phone numbers', type: 'list', summary: 'name', fields: [{ key: 'name', label: 'Name' }, { key: 'number', label: 'Number, e.g. 07700 900123' }] },
+      {
+        key: 'extras',
+        label: 'Extra details (door code, where the spare key is, bin day…)',
+        type: 'list',
+        summary: 'label',
+        fields: [{ key: 'label', label: 'Label, e.g. Door code' }, { key: 'value', label: 'Value', type: 'textarea' }],
+      },
     ],
   },
 ];
@@ -248,13 +263,15 @@ function renderList(box, arr, f, doc) {
       return h('div', { class: 'list__string' }, input, controls(i));
     }
     const title = h('span', { class: 'list__title' }, (f.summary && item[f.summary]) || `Item ${i + 1}`);
-    const det = h('details', { class: 'list__item' }, h('summary', null, title, controls(i)), h('div', { class: 'list__body' }, renderFields(item, f.fields, doc)));
+    const thumb = f.thumb && /^\/(?!\/)/.test(item[f.thumb] || '') ? h('img', { class: 'list__thumb', src: item[f.thumb], alt: '' }) : null;
+    const det = h('details', { class: 'list__item' }, h('summary', null, thumb, title, controls(i)), h('div', { class: 'list__body' }, renderFields(item, f.fields, doc)));
     det.addEventListener('input', () => { title.textContent = (f.summary && item[f.summary]) || `Item ${i + 1}`; });
     return det;
   });
 
   box.replaceChildren(
     ...rows,
+    ...(f.upload ? [uploadButton(arr, rerender)] : []),
     h(
       'button',
       {
@@ -267,9 +284,50 @@ function renderList(box, arr, f, doc) {
           if (last.length) last[last.length - 1].open = true;
         },
       },
-      '+ Add',
+      f.upload ? '+ Add by address' : '+ Add',
     ),
   );
+}
+
+// ---------- Photo upload ----------
+// Photos are shrunk to max 1600px and re-encoded as JPEG in the browser before upload.
+// Re-encoding drops all metadata, including the GPS location phones add.
+
+async function shrinkPhoto(file) {
+  const bmp = await createImageBitmap(file); // applies the phone's rotation
+  const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bmp.width * scale);
+  canvas.height = Math.round(bmp.height * scale);
+  canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  bmp.close?.();
+  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('could not convert'))), 'image/jpeg', 0.85));
+}
+
+function uploadButton(arr, rerender) {
+  const status = h('span', { class: 'muted upload__status' });
+  const input = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true });
+  input.addEventListener('change', async () => {
+    const files = [...input.files];
+    input.value = '';
+    let done = 0;
+    for (const file of files) {
+      status.textContent = `Uploading ${done + 1} of ${files.length}…`;
+      try {
+        const blob = await shrinkPhoto(file);
+        const { src } = await api('/api/admin/photo', { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
+        arr.push({ alt: '', src });
+        done++;
+      } catch (err) {
+        alert(`Couldn't upload ${file.name}: ${err.message}. JPEG or PNG works best (on a Mac, export HEIC photos as JPEG first).`);
+      }
+    }
+    if (done) {
+      rerender();
+      $('save-status').textContent = `${done} photo${done === 1 ? '' : 's'} uploaded. Add a description, then Save changes.`;
+    } else status.textContent = '';
+  });
+  return h('div', { class: 'upload' }, h('button', { type: 'button', class: 'btn btn--primary', onclick: () => input.click() }, '📷 Upload photos'), input, status);
 }
 
 // ---------- Calendar editor ----------

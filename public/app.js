@@ -134,9 +134,14 @@ function renderOverview() {
     { class: 'gallery' },
     tiles.slice(0, 4).map((p, i) =>
       p
-        ? h('a', { class: `gallery__item gallery__item--${i}`, href: safeUrl(p.src), target: '_blank', rel: 'noopener' }, h('img', { src: safeUrl(p.src), alt: p.alt || 'Photo of the room', loading: i ? 'lazy' : 'eager' }))
+        ? h(
+            'a',
+            { class: `gallery__item gallery__item--${i}`, href: safeUrl(p.src), onclick: (e) => { e.preventDefault(); openPhotos(photos, i); } },
+            h('img', { src: safeUrl(p.src), alt: p.alt || 'Photo of the room', loading: i ? 'lazy' : 'eager' }),
+          )
         : h('div', { class: `gallery__item gallery__item--${i} gallery__placeholder` }, h('span', null, ['🌳', '🦈', '☕', '🏛️', '📷'][i]), h('small', null, 'Photo coming soon')),
     ),
+    photos.length > 1 ? h('button', { type: 'button', class: 'btn gallery__all', onclick: () => openPhotos(photos, 0) }, `📷 Show all ${photos.length} photos`) : null,
   );
 
   const scoreCard = score
@@ -355,6 +360,21 @@ function renderAvailability() {
   return section('availability', 'Availability', h('p', { class: 'muted' }, 'Live from the hosts. Pick your dates and we will open WhatsApp with a ready-made message.'), h('div', { id: 'calendar', class: 'card cal' }));
 }
 
+// Full-screen list of every photo (the page itself only has room for 4).
+function openPhotos(photos, start) {
+  const dlg = h(
+    'dialog',
+    { class: 'photos', 'aria-label': 'All photos' },
+    h('div', { class: 'photos__bar' }, h('strong', null, `${photos.length} photo${photos.length === 1 ? '' : 's'}`), h('button', { type: 'button', class: 'btn btn--ghost btn--tiny', onclick: () => dlg.close() }, 'Close ✕')),
+    h('div', { class: 'photos__list' }, photos.map((p, i) => h('figure', { id: `photo-${i}` }, h('img', { src: safeUrl(p.src), alt: p.alt || 'Photo', loading: 'lazy' }), p.alt ? h('figcaption', null, p.alt) : null))),
+  );
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => dlg.remove());
+  document.body.append(dlg);
+  dlg.showModal();
+  dlg.querySelector(`#photo-${start}`)?.scrollIntoView();
+}
+
 // ---------- Guest details (locked behind the guest code) ----------
 
 function renderGuestBox() {
@@ -405,6 +425,7 @@ function renderGuestBox() {
       row('Wi-Fi network', p.wifiNetwork, { mono: true, copy: true }),
       row('Wi-Fi password', p.wifiPassword, { mono: true, copy: true }),
       h('div', { class: 'kv' }, h('dt', null, 'Call us (UK)'), h('dd', null, phones.length ? phones.map((x) => h('div', null, `${x.name}: `, link(x.number, `tel:${x.number.replace(/[^\d+]/g, '')}`, 'textlink'))) : h('span', { class: 'muted' }, 'Not set yet'))),
+      (p.extras || []).filter((x) => x.label && x.value).map((x) => row(x.label, x.value, { copy: true })),
     ),
   );
 }

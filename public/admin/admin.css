@@ -63,3 +63,6 @@
 .acal__list li span:nth-child(2) { flex: 1; }
 
 @media (max-width: 900px) { .acal__months { grid-template-columns: 1fr; } }
+
+.list__thumb { width: 56px; height: 40px; object-fit: cover; border-radius: 4px; flex: none; }
+.upload { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }

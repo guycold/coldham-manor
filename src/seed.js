@@ -261,6 +261,8 @@ export const SEED = {
       { name: 'Guy', number: '' },
       { name: 'Yael', number: '' },
     ],
+    // Anything else for guests only, e.g. { label: 'Door code', value: '1234' }
+    extras: [],
   },
 
   // date (YYYY-MM-DD) -> { status: 'booked' | 'unavailable', label }

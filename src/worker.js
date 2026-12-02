@@ -10,6 +10,9 @@ const TTL = { guest: 60 * 60 * 24 * 14, admin: 60 * 60 * 12 }; // 14 days / 12 h
 const MAX_FAILS = 5; // wrong attempts allowed per IP...
 const FAIL_WINDOW = 15 * 60; // ...per 15 minutes
 const MAX_BODY_BYTES = 200 * 1024;
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024; // admin resizes photos before upload, so ~300 KB is typical
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const PHOTO_ID = /^[a-f0-9]{24}$/;
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -19,11 +22,11 @@ class HttpError extends Error {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     try {
-      return await route(request, env, url);
+      return await route(request, env, url, ctx);
     } catch (err) {
       if (err instanceof HttpError) return json({ error: err.message }, err.status);
       console.error(err);
@@ -32,10 +35,14 @@ export default {
   },
 };
 
-async function route(request, env, url) {
+async function route(request, env, url, ctx) {
   const { pathname } = url;
   const method = request.method;
   if (method !== 'GET') assertSameOrigin(request, url);
+
+  // ---- Photos uploaded from /admin (stored in KV, public like the rest of the listing) ----
+  const img = pathname.match(/^\/api\/img\/([a-f0-9]+)$/);
+  if (img && method === 'GET') return servePhoto(request, env, ctx, img[1]);
 
   // ---- Public ----
   if (pathname === '/api/content' && method === 'GET') {
@@ -67,13 +74,19 @@ async function route(request, env, url) {
     const docs = await Promise.all(DOC_KEYS.map((k) => getDoc(env, k)));
     return json(Object.fromEntries(DOC_KEYS.map((k, i) => [k, docs[i]])));
   }
+  if (pathname === '/api/admin/photo' && method === 'POST') {
+    await requireAdmin(request, env);
+    return uploadPhoto(request, env);
+  }
   const m = pathname.match(/^\/api\/admin\/data\/([a-z]+)$/);
   if (m && method === 'PUT') {
     await requireAdmin(request, env);
     const key = m[1];
     if (!DOC_KEYS.includes(key)) throw new HttpError(404, 'Unknown section');
     const clean = validate(key, await readJson(request));
+    const before = key === 'public' ? await getDoc(env, key) : null;
     await env.KV.put(`doc:${key}`, JSON.stringify(clean));
+    if (before) await deleteUnusedPhotos(env, before, clean);
     return json({ ok: true, saved: key });
   }
 
@@ -105,6 +118,48 @@ function validate(key, data) {
     return clean;
   }
   return data;
+}
+
+// ---------- Photos ----------
+
+async function uploadPhoto(request, env) {
+  const type = (request.headers.get('Content-Type') || '').split(';')[0].trim();
+  if (!PHOTO_TYPES.includes(type)) throw new HttpError(415, 'Only JPEG, PNG or WebP photos.');
+  const bytes = new Uint8Array(await request.arrayBuffer());
+  if (!bytes.length) throw new HttpError(400, 'Empty file');
+  if (bytes.length > MAX_PHOTO_BYTES) throw new HttpError(413, 'Photo too big (max 5 MB).');
+  if (sniffType(bytes) !== type) throw new HttpError(415, "That file doesn't look like a photo.");
+  const id = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  await env.KV.put(`img:${id}`, bytes, { metadata: { type } });
+  return json({ ok: true, src: `/api/img/${id}` });
+}
+
+async function servePhoto(request, env, ctx, id) {
+  if (!PHOTO_ID.test(id)) throw new HttpError(404, 'Not found');
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const hit = cache && (await cache.match(request));
+  if (hit) return hit;
+  const { value, metadata } = await env.KV.getWithMetadata(`img:${id}`, 'arrayBuffer');
+  if (!value || !PHOTO_TYPES.includes(metadata?.type)) throw new HttpError(404, 'Photo not found');
+  const res = new Response(value, {
+    headers: { 'Content-Type': metadata.type, 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' },
+  });
+  if (cache) ctx?.waitUntil(cache.put(request, res.clone()));
+  return res;
+}
+
+function sniffType(b) {
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'image/png';
+  if (String.fromCharCode(...b.slice(0, 4)) === 'RIFF' && String.fromCharCode(...b.slice(8, 12)) === 'WEBP') return 'image/webp';
+  return null;
+}
+
+// Photos removed from the listing are deleted from KV when you save, so storage doesn't fill up.
+async function deleteUnusedPhotos(env, before, after) {
+  const ids = (doc) => new Set([...JSON.stringify(doc).matchAll(/\/api\/img\/([a-f0-9]{24})/g)].map((x) => x[1]));
+  const keep = ids(after);
+  await Promise.all([...ids(before)].filter((id) => !keep.has(id)).map((id) => env.KV.delete(`img:${id}`)));
 }
 
 // ---------- Auth ----------
