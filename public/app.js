@@ -126,13 +126,13 @@ function renderOverview() {
   const score = overallScore();
   const reviews = state.data.reviews?.items || [];
   const photos = (listing.photos || []).filter((p) => safeUrl(p.src));
-  const tiles = [...photos];
-  while (tiles.length < 4) tiles.push(null);
+  // The layout adapts to 1–4 photos; only an empty listing gets a placeholder.
+  const tiles = photos.length ? photos.slice(0, 4) : [null];
 
   const gallery = h(
     'div',
-    { class: 'gallery' },
-    tiles.slice(0, 4).map((p, i) =>
+    { class: `gallery gallery--n${tiles.length}` },
+    tiles.map((p, i) =>
       p
         ? h(
             'a',
