@@ -48,6 +48,7 @@ export const SEED = {
       photos: [
         { src: '/img/room-1.jpg', alt: 'The guest room: luggage racks, coat stand and a large wall clock' },
         { src: '/img/room-2.jpg', alt: 'The guest room: bed with a starry duvet, window onto the garden' },
+        { src: '/img/coffee.jpg', alt: 'The self-serve bean-to-cup coffee machine in the kitchen' },
       ],
     },
 
