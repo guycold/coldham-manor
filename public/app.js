@@ -119,6 +119,29 @@ function requestButton(label = 'Request dates', cls = 'btn btn--primary') {
   return h('button', { class: cls, type: 'button', onclick: requestStay }, label);
 }
 
+const CTA_DEFAULTS = {
+  ctaTitle: 'For enquiries and bookings, WhatsApp us today!',
+  ctaText: 'We reply faster than the Oxford Tube. No booking fees, no small print, no judgement.',
+};
+
+// The big "contact us" banner under the title. Hidden until a WhatsApp number exists.
+function renderCta() {
+  if (!primaryWhatsApp()) return null;
+  const c = state.data.public.contact || {};
+  return h(
+    'div',
+    { class: 'card cta' },
+    h('div', { class: 'cta__text' }, h('strong', null, c.ctaTitle || CTA_DEFAULTS.ctaTitle), h('p', null, c.ctaText || CTA_DEFAULTS.ctaText)),
+    requestButton('💬 Message us on WhatsApp', 'btn btn--whatsapp cta__btn'),
+  );
+}
+
+// Small round WhatsApp button that stays in the corner while scrolling.
+function renderFab() {
+  if (!primaryWhatsApp()) return null;
+  return h('button', { type: 'button', class: 'fab', 'aria-label': 'Message us on WhatsApp', title: 'Message us on WhatsApp', onclick: requestStay }, '💬');
+}
+
 // ---------- Sections ----------
 
 function renderOverview() {
@@ -173,6 +196,7 @@ function renderOverview() {
       ),
       h('div', { class: 'titlebar__actions' }, h('a', { class: 'btn btn--primary', href: '#availability' }, 'Reserve')),
     ),
+    renderCta(),
     renderGuestBox(),
     h('div', { class: 'overview' }, gallery, h('aside', { class: 'overview__side' }, scoreCard, funCard)),
     h(
@@ -542,7 +566,7 @@ function render() {
   if (place) place.textContent = `${pub.listing.title} · Headington, Oxford`;
 
   document.getElementById('app').replaceChildren(
-    ...[renderOverview(), renderRoom(), renderAvailability(), renderHouse(), renderGuide(), renderReviews(), renderContact()].filter(Boolean),
+    ...[renderOverview(), renderRoom(), renderAvailability(), renderHouse(), renderGuide(), renderReviews(), renderContact(), renderFab()].filter(Boolean),
   );
   renderCalendar();
 }

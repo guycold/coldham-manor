@@ -172,6 +172,8 @@ const TABS = [
             summary: 'name',
             fields: [{ key: 'name', label: 'Name' }, { key: 'whatsapp', label: 'WhatsApp number with country code, e.g. +972 50 123 4567' }],
           },
+          { key: 'ctaTitle', label: 'Green banner headline (under the title)' },
+          { key: 'ctaText', label: 'Green banner small text', type: 'textarea' },
           { key: 'requestTemplate', label: 'Message when dates are picked ({from}, {to}, {nights} get filled in)', type: 'textarea' },
           { key: 'generalTemplate', label: 'Message with no dates', type: 'textarea' },
           { key: 'emergency', label: 'Emergency info', type: 'list', summary: 'title', fields: F.iconTitleText },

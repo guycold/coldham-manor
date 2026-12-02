@@ -239,6 +239,8 @@ export const SEED = {
 
     contact: {
       intro: 'WhatsApp is the fastest way to reach us. Our UK numbers are in the 🔒 Guest Details.',
+      ctaTitle: 'For enquiries and bookings, WhatsApp us today!',
+      ctaText: 'We reply faster than the Oxford Tube. No booking fees, no small print, no judgement.',
       hosts: [
         { name: 'Guy', whatsapp: '' },
         { name: 'Yael', whatsapp: '' },
