@@ -69,6 +69,7 @@ export const SEED = {
             "A kid may occasionally scream through a nightmare. It isn't a ghost, it isn't an emergency, and you can go back to sleep. " +
             "Earplugs not provided. We don't have any either, and we've made our peace with that.",
         },
+        { icon: '🍷', title: 'Always free', text: 'The accommodation is always free, but good wine is always appreciated.' },
       ],
       extras: [
         { icon: '👶', title: 'Baby cot on request', price: 'FREE' },
