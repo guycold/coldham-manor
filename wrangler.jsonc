@@ -19,6 +19,8 @@
   // Keep the old workers.dev address working too, in case it was already shared.
   "workers_dev": true,
   "preview_urls": false,
+  // Don't wipe variables added in the dashboard when deploying from here.
+  "keep_vars": true,
   "routes": [
     { "pattern": "coldhammanor.co.uk", "custom_domain": true },
     { "pattern": "www.coldhammanor.co.uk", "custom_domain": true }
